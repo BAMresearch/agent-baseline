@@ -44,14 +44,16 @@ ref=$(git -C "$here" describe --tags --exact-match 2>/dev/null || echo "$sha")
 dirty=$(git -C "$here" status --porcelain -- .agents 2>/dev/null | head -n 1)
 [ -z "$dirty" ] || echo "warning: the baseline's .agents/ has uncommitted changes; the record names $sha regardless."
 
-# A value under `skills:` in the settings: a word, or a flow list.
+# A value under `skills:` in the settings: a word, or a flow list, quoted
+# or not. Prints "-" first when the key is present, so that an empty list
+# can be told from a missing key.
 setting() {
   [ -f "$settings" ] || return 0
   awk -v key="$1" '
     /^[^[:space:]#]/ { in_skills = ($0 ~ /^skills:/) }
     in_skills && $1 == key ":" {
       sub(/^[^:]*:[[:space:]]*/, ""); sub(/[[:space:]]*#.*$/, "")
-      gsub(/[][,"'"'"']/, " "); print; exit
+      gsub(/[][,"'"'"']/, " "); print "-", $0; exit
     }' "$settings"
 }
 
@@ -61,8 +63,11 @@ for file in "$src"/*/SKILL.md; do
   [ "$skill" = project ] || all="$all $skill"
 done
 use=$(setting use)
-case " $use " in "  " | *" all "*) use=$all ;; esac
-ignore=$(setting ignore)
+case $use in
+"") use=$all ;;
+*) use=${use#-}; case " $use " in *" all "*) use=$all ;; esac ;;
+esac
+ignore=$(setting ignore); ignore=${ignore#-}
 
 wanted=
 for skill in $use; do
@@ -74,13 +79,28 @@ for skill in $use; do
   [ -f "$src/$skill/SKILL.md" ] || { echo "The baseline has no skill named $skill." >&2; exit 1; }
   wanted="$wanted $skill"
 done
+case " $wanted " in
+*" guidelines "*) ;;
+*) echo "The guidelines skill is required: the other skills build on it. Check skills.use and skills.ignore in .agents/settings.yml." >&2; exit 1 ;;
+esac
+
+# A malformed shared-skills block in AGENTS.md stops everything before any
+# change: exactly one start marker, then exactly one end marker, or none.
+agents="$target/AGENTS.md"
+if [ "$skills_only" = no ] && [ -f "$agents" ]; then
+  markers=$(grep -E '^<!-- agent-baseline: (start|end)' "$agents" | sed -E 's/^<!-- agent-baseline: (start|end).*/\1/' | tr '\n' ' ')
+  case $markers in
+  "" | "start end ") ;;
+  *) echo "AGENTS.md has a broken shared-skills block (markers: ${markers:-none}); repair it by hand, so that one start marker is followed by one end marker." >&2; exit 1 ;;
+  esac
+fi
 
 # Shared skills: replace the ones installed before; never a skill of the
 # repository's own that happens to share a name.
 before=$(sed -n 2p "$record" 2>/dev/null || true)
 mkdir -p "$target/.agents/skills"
 for skill in $wanted; do
-  if [ -e "$target/.agents/skills/$skill" ]; then
+  if [ -e "$target/.agents/skills/$skill" ] || [ -L "$target/.agents/skills/$skill" ]; then
     case " $before " in
     *" $skill "*) ;;
     *) echo "$target has a skill of its own named $skill. Rename it, or list $skill under skills.ignore in .agents/settings.yml." >&2; exit 1 ;;
@@ -135,7 +155,6 @@ fi
 
 # The marked block in AGENTS.md.
 block="$templates/agents-block.md"
-agents="$target/AGENTS.md"
 if [ ! -f "$agents" ]; then
   { printf '# Repository instructions\n\nThese instructions apply to human contributors and to coding agents. A more specific `AGENTS.md` in a subdirectory takes precedence for the files below it.\n\n'; cat "$block"; } >"$agents"
   echo "created AGENTS.md"

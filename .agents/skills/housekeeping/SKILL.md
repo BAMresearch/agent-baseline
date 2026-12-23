@@ -1,6 +1,6 @@
 ---
 name: housekeeping
-description: Review and tidy before finishing a change, and audit the repo on request or on a schedule. Run the short pass before saying work is done, committing or opening a pull request. Run the full pass when asked for housekeeping, a cleanup or an audit, or from a scheduled run; it changes nothing and reports findings, including stale documentation, a stale architecture diagram and a stale entry in Brian's Scattered Brain.
+description: "Review and tidy before finishing a change, and audit the repo on request or on a schedule. Run the short pass before saying work is done, committing or opening a pull request. Run the full pass when asked for housekeeping, a cleanup or an audit, or from a scheduled run; it changes nothing and reports findings, including stale documentation, a stale architecture diagram and a stale entry in Brian's Scattered Brain."
 ---
 
 <!--
@@ -42,8 +42,11 @@ Where the `project` skill says more, it wins.
    a few clear lines over a clever general solution.
 3. **Unused things.** Remove code, parameters, configuration keys, test
    helpers, files and dependencies that nothing uses, including what this
-   change made obsolete. A dependency is used only if something imports
-   it: search for it. (Configuration keys others' files use are contracts:
+   change made obsolete. Before removing a dependency, search for it in the
+   imports, the commands (CI, scripts, `pyproject.toml` tool tables,
+   pre-commit), and the configuration and entry points that load plugins:
+   tools such as ruff, mypy and python-semantic-release are used without
+   being imported. (Configuration keys others' files use are contracts:
    deprecate, don't delete.)
 4. **Performance, cheaply.** Take an easy win that adds no complexity:
    work repeated in a loop, a file or catalogue read that could happen

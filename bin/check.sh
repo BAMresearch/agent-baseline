@@ -1,7 +1,8 @@
 #!/bin/sh
 # Checks the baseline itself. Run from the repository root: sh bin/check.sh
 # - every skill has a SKILL.md whose name matches its folder and whose
-#   description is present and at most 1024 characters (Agent Skills);
+#   description is present and at most 1024 characters (Agent Skills),
+#   and whose frontmatter parses as YAML (also the project-skill template);
 # - every ".agents/skills/..." path the skills and README name exists here
 #   (paths in a repository's own `project` skill, and upstream paths
 #   followed by "at commit", excepted);
@@ -27,6 +28,18 @@ for dir in .agents/skills/*/; do
   [ -n "$desc" ] || fail "$file: no description"
   [ "${#desc}" -le 1024 ] || fail "$file: description longer than 1024 characters (${#desc})"
 done
+
+# The frontmatter must parse as YAML (needs PyYAML, or uv to fetch it).
+frontmatter="tests/frontmatter.py .agents/skills/*/SKILL.md .agents/skills/guidelines/templates/project.md"
+if python3 -c 'import yaml' 2>/dev/null; then
+  # shellcheck disable=SC2086
+  python3 -I $frontmatter || status=1
+elif command -v uv >/dev/null 2>&1; then
+  # shellcheck disable=SC2086
+  uv run -q --no-project --with pyyaml python -I $frontmatter || status=1
+else
+  echo "no PyYAML and no uv: frontmatter not parsed"
+fi
 
 docs=$(git ls-files '.agents/skills' 'README.md' 'AGENTS.md' 'docs' | grep -E '\.(md|sh|yml)$')
 # (A path followed by "at commit" names a file in ArjanCodes/agent-baseline.)

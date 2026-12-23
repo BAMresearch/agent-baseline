@@ -59,6 +59,12 @@ Running it again updates the shared skills; it works offline.
 
 ## Keep the skills up to date
 
+The sync and the release automation open pull requests with the workflow
+token. GitHub allows that only when the repository (or the organisation)
+permits it: Settings, Actions, General, Workflow permissions, "Allow
+GitHub Actions to create and approve pull requests". Turn it on in each
+repository that takes the skills, and here.
+
 The installed `.github/workflows/sync-skills.yml` runs weekly. It reads
 `.agents/settings.yml`:
 
@@ -96,9 +102,10 @@ python-semantic-release (the `release` skill).
 
 Adapted from ArjanCodes/agent-baseline, Copyright (c) 2026 ArjanCodes,
 under the MIT licence ([LICENSES/ArjanCodes-agent-baseline-MIT.txt](LICENSES/ArjanCodes-agent-baseline-MIT.txt)):
-the shared-skills mechanism, and parts of
-`guidelines/references/kinds-of-tests.md`, the questions of the
-`housekeeping` skill and the name check in
+the shared-skills mechanism, the sync workflow's approach, and parts of
+`guidelines/SKILL.md` (outside text as data, trying the result, gotchas,
+"same mistake twice"), `guidelines/references/kinds-of-tests.md`, the
+questions of the `housekeeping` skill and the name check in
 `documentation/check-architecture.sh`. Each adapted file says so at its
 top.
 

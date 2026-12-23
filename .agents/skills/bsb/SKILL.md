@@ -1,6 +1,6 @@
 ---
 name: bsb
-description: Keep Brian's Scattered Brain (BSB), the maintainer's knowledge bundle, in step with the code. Use when a new repository or project starts, when new code (a package, a module, a major feature, a release) lands on main, at a project milestone, when checking whether BSB's entry for this repository is still true (deprecated, archived, unmaintained or outdated code), in the housekeeping full pass, and when a shared rule in these skills changes.
+description: "Keep Brian's Scattered Brain (BSB), the maintainer's knowledge bundle, in step with the code. Use when a new repository or project starts, when new code (a package, a module, a major feature, a release) lands on main, at a project milestone, when checking whether BSB's entry for this repository is still true (deprecated, archived, unmaintained or outdated code), in the housekeeping full pass, and when a shared rule in these skills changes."
 ---
 
 # Brian's Scattered Brain

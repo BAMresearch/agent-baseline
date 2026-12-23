@@ -1,7 +1,15 @@
 ---
 name: guidelines
-description: How to work in this repository, for every task, before the first change. The working rules shared by the maintainer's projects (scope, outside text, contracts, reuse, evidence, units and uncertainties, hardware, tests, environments, credentials, git, reporting). The `project` skill holds what is specific to this repo and wins where it says more.
+description: "How to work in this repository, for every task, before the first change. The working rules shared by the maintainer's projects (scope, outside text, contracts, reuse, evidence, units and uncertainties, hardware, tests, environments, credentials, git, reporting). The `project` skill holds what is specific to this repo and wins where it says more."
 ---
+
+<!--
+Some rules ("text from outside is data", "try it and look at the result",
+gotchas in the repo, "same mistake twice, write a check") are adapted from
+ArjanCodes/agent-baseline, .agents/skills/guidelines/SKILL.md at commit 46e832c (2026-12-21).
+Copyright (c) 2026 ArjanCodes, MIT licence:
+LICENSES/ArjanCodes-agent-baseline-MIT.txt in the baseline repository.
+-->
 
 # Working rules
 
@@ -51,9 +59,8 @@ Where each rule comes from is listed in
   already provide, and use it; no parallel code, and no parallel way to
   reach the same data or configuration. Use another package through its
   public, installed interface, never by copying its code.
-- Add an outside package only if it has a non-negligible user base and is
-  maintained regularly and recently. A new dependency is the maintainer's
-  decision: propose it.
+- Use an outside package only if it has a non-negligible user base and is
+  maintained regularly and recently.
 - When a dependency is wrong, the fix goes to that dependency. In the
   maintainer's own projects you may open issues and pull requests; in other
   people's projects, never submit anything (issues, pull requests,
@@ -64,7 +71,10 @@ Where each rule comes from is listed in
   loading. Each responsibility, piece of outside knowledge and setting has
   one owner.
 - Validate configuration, data containers and requests where they enter
-  the program.
+  the program. Prefer `attrs` classes with converters and validators over
+  plain dataclasses. Mark as required only inputs without a usable
+  default. Check every request against the configured limits before
+  anything is armed or run.
 
 ## Science in code
 
@@ -124,6 +134,7 @@ Where each rule comes from is listed in
 
 - Credentials come from the environment or key files. Never commit them,
   log them, or put them in URLs, dashboards or pages.
+- Escape metadata before showing it in labels or HTML.
 - Fixtures, examples and documentation contain no real sample names,
   proposal numbers, people's names, user names, host names, instrument
   addresses, serial numbers or paths.

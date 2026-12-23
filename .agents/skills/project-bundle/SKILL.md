@@ -1,6 +1,6 @@
 ---
 name: project-bundle
-description: Keep a project-local knowledge bundle: a tentatively organised, interlinked, preliminary distillation of what was investigated and found out in the project's chat sessions, in the structure of Brian's Scattered Brain. Use at the end of a working session or a milestone in which something was found out or decided, when the maintainer asks to distil the chat logs, and in the housekeeping full pass.
+description: "Keep a project-local knowledge bundle: a tentatively organised, interlinked, preliminary distillation of what was investigated and found out in the project's chat sessions, in the structure of Brian's Scattered Brain. Use at the end of a working session or a milestone in which something was found out or decided, when the maintainer asks to distil the chat logs, and in the housekeeping full pass."
 ---
 
 # Project bundle

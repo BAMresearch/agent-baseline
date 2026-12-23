@@ -43,9 +43,16 @@ Newest first. Each entry: the date, the decision, and why.
   `.agents/settings.yml`, and the sync proposes a newer release in its
   pull request. The calling workflow names this repository's `@main`,
   because a pull request opened with the workflow token cannot change a
-  workflow file, so a pinned tag there would never move. That is
-  acceptable for the maintainer's own repository, and the code it runs
-  only opens a pull request.
+  workflow file, so a pinned tag there would never move. This trusts
+  this repository fully: whoever can push to its `main` runs code in every
+  project's sync job, with that job's token (contents and pull requests:
+  write), and the installer of a new release runs before anyone has
+  reviewed that release in the project. That is acceptable because this is
+  the maintainer's own repository with the same owners as the projects.
+  The workflow narrows it: the project checkout keeps no credentials, the
+  release's installer runs on a scratch copy holding only the skills and
+  the settings, and only `.agents/skills/` and the settings go into the
+  pull request, where every change is visible before merging.
 - **One script for both install and sync.** The workflow runs the
   baseline's own `bin/install.sh --skills-only`, so the copy logic exists
   once and is tested in `tests/install.sh`.

@@ -3,7 +3,7 @@
 # root: sh tests/install.sh
 set -u
 root=$(pwd)
-work=$(mktemp -d)
+work=$(mktemp -d) && [ -d "$work" ] || { echo "cannot make a temporary directory" >&2; exit 1; }
 trap 'rm -rf "$work"' EXIT
 failures=0
 check() { # check DESCRIPTION COMMAND...
@@ -72,6 +72,33 @@ printf '# Mine\n\nMy rules.\n' >"$work/t/AGENTS.md"
 install "$work/t"
 check "appends the block to an existing AGENTS.md" grep -q '^My rules.$' "$work/t/AGENTS.md"
 check "and adds the block" grep -q '^<!-- agent-baseline: end' "$work/t/AGENTS.md"
+
+# A broken block in AGENTS.md stops the install before any change.
+new_repo
+printf '# Mine\n\n<!-- agent-baseline: start -->\nold\n\nMy rules after.\n' >"$work/t/AGENTS.md"
+cp "$work/t/AGENTS.md" "$work/AGENTS.before"
+check "refuses a start marker without an end marker" sh -c "! sh '$root/bin/install.sh' '$work/t'"
+check "leaves that AGENTS.md as it was" cmp -s "$work/AGENTS.before" "$work/t/AGENTS.md"
+check "and installs nothing" test ! -e "$work/t/.agents/skills/guidelines"
+
+# A dangling link where a shared skill would go belongs to the repository.
+new_repo
+mkdir -p "$work/t/.agents/skills"
+ln -s ../../nowhere "$work/t/.agents/skills/housekeeping"
+check "refuses to replace a dangling link of the repository's own" sh -c "! sh '$root/bin/install.sh' '$work/t'"
+check "leaves the link" test -L "$work/t/.agents/skills/housekeeping"
+
+# The selection: quoted values, an empty list, guidelines required.
+new_repo
+mkdir -p "$work/t/.agents"
+printf 'skills:\n  ref: "v0.1.0"\n  use: ["guidelines", '"'"'bsb'"'"']\n' >"$work/t/.agents/settings.yml"
+check "accepts quoted values" install --skills-only "$work/t"
+check "takes the quoted skills" test -d "$work/t/.agents/skills/bsb"
+check "and only those" test ! -e "$work/t/.agents/skills/release"
+printf 'skills:\n  use: []\n' >"$work/t/.agents/settings.yml"
+check "refuses an empty selection" sh -c "! sh '$root/bin/install.sh' --skills-only '$work/t'"
+printf 'skills:\n  use: all\n  ignore: [guidelines]\n' >"$work/t/.agents/settings.yml"
+check "refuses to leave out guidelines" sh -c "! sh '$root/bin/install.sh' --skills-only '$work/t'"
 
 if [ "$failures" -gt 0 ]; then echo "$failures failed"; exit 1; fi
 echo "install tests passed"

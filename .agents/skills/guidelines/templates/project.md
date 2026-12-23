@@ -1,6 +1,6 @@
 ---
 name: project
-description: What is specific to this repository: where to start, its commands and checks, contracts, boundaries, hardware rules, its place in Brian's Scattered Brain, and the gotchas. Read it with the `guidelines` skill before the first change; where it says more than the shared skills, it wins.
+description: "What is specific to this repository: where to start, its commands and checks, contracts, boundaries, hardware rules, its place in Brian's Scattered Brain, and the gotchas. Read it with the `guidelines` skill before the first change; where it says more than the shared skills, it wins."
 ---
 
 # PROJECT_NAME
@@ -48,7 +48,9 @@ No hardware access: agents do not touch instruments from this repo.
 
 ## Knowledge
 
-- Project bundle: `bundle/` (the `project-bundle` skill), or "none".
+- Project bundle: `bundle/` (the `project-bundle` skill), or "not yet
+  created; it will live in ..." (a private place when the repository is
+  public and the knowledge is not).
 - In Brian's Scattered Brain: `bundle/programming/CONCEPT.md` (the `bsb`
   skill), or "not yet summarised".
 

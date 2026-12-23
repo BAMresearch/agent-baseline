@@ -1,6 +1,6 @@
 ---
 name: documentation
-description: Keep the project documented and the documentation current, with the architecture drawn as a Mermaid diagram in docs/architecture.md. Use when starting a project, when a change adds, removes or renames a part, a boundary, a data format, a command, a configuration key or a main flow, at a milestone, and in the housekeeping passes.
+description: "Keep the project documented and the documentation current, with the architecture drawn as a Mermaid diagram in docs/architecture.md. Use when starting a project, when a change adds, removes or renames a part, a boundary, a data format, a command, a configuration key or a main flow, at a milestone, and in the housekeeping passes."
 ---
 
 # Documentation

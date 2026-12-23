@@ -29,8 +29,10 @@ names=$(awk '/^[[:space:]]*```/ { fence = !fence; next } !fence' "$doc" |
 for name in $names; do
   case $name in
   */*)
-    re=$(printf '%s' "${name%/}" | sed 's/[.]/\\./g; s/\*/[^\/]*/g')
-    printf '%s\n' "$files" | grep -q -- "$re" || { echo "missing path: $name"; status=1; }
+    # The whole path, or a folder holding tracked files; * matches within
+    # one path segment.
+    re=$(printf '%s' "${name%/}" | sed 's/[][\\.^$+?(){}|]/\\&/g; s/\*/[^\/]*/g')
+    printf '%s\n' "$files" | grep -qE -- "^$re(/.*)?$" || { echo "missing path: $name"; status=1; }
     ;;
   *)
     word=$(printf '%s' "$name" | sed -E 's/\(.*$//; s/^[^A-Za-z0-9_]+//; s/[^A-Za-z0-9_]+$//')

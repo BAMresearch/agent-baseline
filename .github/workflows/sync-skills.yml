@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Find the release to take
         id: source
@@ -30,26 +32,38 @@ jobs:
         run: |
           set -eu
           settings=.agents/settings.yml
+          # The same reading as bin/install.sh: a value under `skills:`,
+          # quoted or not.
           value() {
             [ -f "$settings" ] || return 0
             awk -v key="$1" '/^[^[:space:]#]/ { s = ($0 ~ /^skills:/) }
-              s && $1 == key ":" { print $2; exit }' "$settings"
+              s && $1 == key ":" { v = $2; gsub(/["\047]/, "", v); print v; exit }' "$settings"
           }
+          valid_repo() { [[ $1 =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; }
+          valid_tag() { [[ $1 =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
           baseline=$(value baseline); baseline=${baseline:-$DEFAULT_BASELINE}
+          valid_repo "$baseline" || { echo "::error::skills.baseline is not a repository (owner/name)."; exit 1; }
           ref=$(value ref)
-          latest=$(gh release view -R "$baseline" --json tagName -q .tagName 2>/dev/null || true)
-          if [ -z "$ref" ]; then ref=$latest; fi
-          if [ -n "$latest" ] && [ "$latest" != "$ref" ] &&
-            [ "$(printf '%s\n%s\n' "${ref#v}" "${latest#v}" | sort -V | tail -n 1)" = "${latest#v}" ]; then
-            echo "Newer release: $ref -> $latest"
-            ref=$latest
-            if [ -f "$settings" ] && grep -q '^  ref: ' "$settings"; then
-              sed -i "s/^  ref: .*/  ref: $ref/" "$settings"
-            fi
+          if [ -n "$ref" ] && ! valid_tag "$ref"; then
+            echo "::error::skills.ref is not a release tag (vX.Y.Z)."; exit 1
           fi
-          if [[ ! $baseline =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ || ! $ref =~ ^[A-Za-z0-9_./-]+$ ]]; then
-            echo "::error::The baseline is a repository (owner/name), and its ref a tag, branch or commit."
-            exit 1
+          latest=$(gh release view -R "$baseline" --json tagName -q .tagName 2>/dev/null || true)
+          if [ -n "$latest" ] && ! valid_tag "$latest"; then
+            echo "::warning::The newest release of $baseline is not named vX.Y.Z; ignored."; latest=
+          fi
+          if [ -z "$ref" ] && [ -z "$latest" ]; then
+            echo "::error::No skills.ref, and $baseline has no release."; exit 1
+          fi
+          if [ -n "$latest" ] && { [ -z "$ref" ] ||
+            [ "$(printf '%s\n%s\n' "${ref#v}" "${latest#v}" | sort -V | tail -n 1)" != "${ref#v}" ]; }; then
+            echo "Newer release: ${ref:-none} -> $latest"
+            ref=$latest
+            # Only skills.ref changes; the tag goes in as data.
+            if [ -f "$settings" ]; then
+              awk -v ref="$ref" '/^[^[:space:]#]/ { s = ($0 ~ /^skills:/) }
+                s && $1 == "ref:" { sub(/ref:.*/, "ref: " ref) } { print }' "$settings" >"$RUNNER_TEMP/settings.yml"
+              cp "$RUNNER_TEMP/settings.yml" "$settings"
+            fi
           fi
           echo "baseline=$baseline" >>"$GITHUB_OUTPUT"
           echo "ref=$ref" >>"$GITHUB_OUTPUT"
@@ -62,14 +76,29 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # The release's installer runs on a scratch copy holding only the
+      # skills and the settings, with no credentials; only .agents/skills/
+      # comes back, and the pull request shows every change it made.
       - name: Copy the shared skills
         run: |
           set -eu
-          sh .baseline/bin/install.sh --skills-only .
-          rm -rf .baseline
+          scratch="$RUNNER_TEMP/target"
+          mkdir -p "$scratch/.agents/skills"
+          git -C "$scratch" init -q
+          if [ -f .agents/settings.yml ]; then cp .agents/settings.yml "$scratch/.agents/"; fi
+          if [ -d .agents/skills ]; then cp -R .agents/skills/. "$scratch/.agents/skills/"; fi
+          mv .baseline "$RUNNER_TEMP/baseline"
+          sh "$RUNNER_TEMP/baseline/bin/install.sh" --skills-only "$scratch"
+          rm -rf .agents/skills
+          mkdir -p .agents
+          cp -R "$scratch/.agents/skills" .agents/skills
 
       - uses: peter-evans/create-pull-request@v7
         with:
+          token: ${{ github.token }}
+          add-paths: |
+            .agents/skills
+            .agents/settings.yml
           branch: agent-baseline/sync
           delete-branch: true
           commit-message: "chore(skills): shared skills from ${{ steps.source.outputs.baseline }} ${{ steps.source.outputs.ref }}"

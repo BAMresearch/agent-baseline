@@ -1,6 +1,6 @@
 ---
 name: release
-description: Commit messages and releases. Use when writing a commit message, when a change may be incompatible, when preparing or explaining a release, and when setting up release automation in a new repository. Versions come from Conventional Commits through python-semantic-release; never by hand.
+description: "Commit messages and releases. Use when writing a commit message, when a change may be incompatible, when preparing or explaining a release, and when setting up release automation in a new repository. Versions come from Conventional Commits through python-semantic-release; never by hand."
 ---
 
 # Commits and releases
