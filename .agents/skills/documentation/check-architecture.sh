@@ -2,7 +2,8 @@
 # Checks docs/architecture.md against the repository. Run from the root:
 #   sh .agents/skills/documentation/check-architecture.sh [threshold] [document]
 # - A path or glob in backticks (outside code blocks) must match a tracked
-#   file; any other name in backticks must occur as a word in the tracked
+#   file or folder, from the root or from a folder boundary; any other name
+#   must be the name of a tracked file or occur as a word in the tracked
 #   files.
 # - The document must name the commit it describes ("Describes commit
 #   abc1234"); it warns when more than `threshold` (default 20) commits
@@ -29,12 +30,15 @@ names=$(awk '/^[[:space:]]*```/ { fence = !fence; next } !fence' "$doc" |
 for name in $names; do
   case $name in
   */*)
-    # The whole path, or a folder holding tracked files; * matches within
-    # one path segment.
+    # A tracked path, from the root or from any folder boundary
+    # (`adapter/app.py`), or a folder holding tracked files; * matches
+    # within one path segment.
     re=$(printf '%s' "${name%/}" | sed 's/[][\\.^$+?(){}|]/\\&/g; s/\*/[^\/]*/g')
-    printf '%s\n' "$files" | grep -qE -- "^$re(/.*)?$" || { echo "missing path: $name"; status=1; }
+    printf '%s\n' "$files" | grep -qE -- "(^|/)$re(/.*)?$" || { echo "missing path: $name"; status=1; }
     ;;
   *)
+    # The name of a tracked file (`app.py`), or a word in the tracked files.
+    printf '%s\n' "$files" | awk -F/ -v n="$name" '$NF == n { found = 1 } END { exit !found }' && continue
     word=$(printf '%s' "$name" | sed -E 's/\(.*$//; s/^[^A-Za-z0-9_]+//; s/[^A-Za-z0-9_]+$//')
     [ -n "$word" ] || continue
     git grep -qwF -- "$word" -- ":!$doc" || { echo "missing name: $name"; status=1; }

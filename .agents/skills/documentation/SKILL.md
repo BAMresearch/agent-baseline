@@ -57,11 +57,16 @@ is worse than none.
 
 `sh .agents/skills/documentation/check-architecture.sh` checks that:
 
-- every path in backticks in `docs/architecture.md` exists, and every
-  other name in backticks occurs in the tracked files;
+- every path in backticks in `docs/architecture.md` exists (from the
+  root, or from a folder boundary such as `adapter/app.py`), and every
+  other name in backticks is the name of a tracked file or occurs in the
+  tracked files;
 - the document names a commit, and how many commits since then changed
   code; it warns above a threshold (default 20, or the first argument);
 - the Mermaid diagrams parse, when `npx` is available.
+
+The arguments are the threshold and the document, for a project that keeps
+it elsewhere: `sh .agents/skills/documentation/check-architecture.sh 20 docs/technical/architecture.md`.
 
 Run it after changing the architecture document, and in the full pass of
 the `housekeeping` skill.
