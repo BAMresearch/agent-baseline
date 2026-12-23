@@ -1,0 +1,86 @@
+name: Sync shared skills
+
+# Called from a repository's own workflow (README, "Install"). Reads
+# `skills.baseline` and `skills.ref` from the repository's
+# .agents/settings.yml; when the baseline has a newer release, moves the
+# ref to it. Copies the shared skills of that release into .agents/skills/
+# with the baseline's bin/install.sh, and opens or updates a pull request
+# when anything changed. It never merges: the maintainer reviews the
+# changed skills and merges.
+on:
+  workflow_call:
+    inputs:
+      baseline:
+        description: The repository the skills come from, when the settings do not say
+        type: string
+        default: BAMresearch/agent-baseline
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the release to take
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BASELINE: ${{ inputs.baseline }}
+        run: |
+          set -eu
+          settings=.agents/settings.yml
+          value() {
+            [ -f "$settings" ] || return 0
+            awk -v key="$1" '/^[^[:space:]#]/ { s = ($0 ~ /^skills:/) }
+              s && $1 == key ":" { print $2; exit }' "$settings"
+          }
+          baseline=$(value baseline); baseline=${baseline:-$DEFAULT_BASELINE}
+          ref=$(value ref)
+          latest=$(gh release view -R "$baseline" --json tagName -q .tagName 2>/dev/null || true)
+          if [ -z "$ref" ]; then ref=$latest; fi
+          if [ -n "$latest" ] && [ "$latest" != "$ref" ] &&
+            [ "$(printf '%s\n%s\n' "${ref#v}" "${latest#v}" | sort -V | tail -n 1)" = "${latest#v}" ]; then
+            echo "Newer release: $ref -> $latest"
+            ref=$latest
+            if [ -f "$settings" ] && grep -q '^  ref: ' "$settings"; then
+              sed -i "s/^  ref: .*/  ref: $ref/" "$settings"
+            fi
+          fi
+          if [[ ! $baseline =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ || ! $ref =~ ^[A-Za-z0-9_./-]+$ ]]; then
+            echo "::error::The baseline is a repository (owner/name), and its ref a tag, branch or commit."
+            exit 1
+          fi
+          echo "baseline=$baseline" >>"$GITHUB_OUTPUT"
+          echo "ref=$ref" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.source.outputs.baseline }}
+          ref: ${{ steps.source.outputs.ref }}
+          path: .baseline
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Copy the shared skills
+        run: |
+          set -eu
+          sh .baseline/bin/install.sh --skills-only .
+          rm -rf .baseline
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: agent-baseline/sync
+          delete-branch: true
+          commit-message: "chore(skills): shared skills from ${{ steps.source.outputs.baseline }} ${{ steps.source.outputs.ref }}"
+          title: "chore(skills): shared skills from ${{ steps.source.outputs.baseline }} ${{ steps.source.outputs.ref }}"
+          body: |
+            The shared agent skills in `.agents/skills/`, copied from
+            ${{ steps.source.outputs.baseline }} at ${{ steps.source.outputs.ref }}
+            by the sync workflow. Review the changed skills before merging:
+            they become instructions for every agent working here. The
+            release notes are at
+            https://github.com/${{ steps.source.outputs.baseline }}/releases/tag/${{ steps.source.outputs.ref }}.
+
+            Checks of a pull request opened with the workflow token do not
+            start by themselves; run them from the Actions tab if needed.

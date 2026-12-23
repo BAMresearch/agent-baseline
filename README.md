@@ -1,0 +1,107 @@
+# agent-baseline
+
+Shared skills for the coding agents (Claude Code, Codex and others) that
+work in Brian R. Pauw's programming and data-investigation projects. They
+state, once, the working rules these projects share, which their
+`AGENTS.md` files used to repeat nearly word for word, and they add the
+rules for keeping documentation, project knowledge and the knowledge
+bundle [Brian's Scattered Brain](https://github.com/BAMresearch/Brians-Scattered-Brain)
+current.
+
+The skills are in the [Agent Skills](https://agentskills.io) format: a
+folder per skill under `.agents/skills/`, each with a `SKILL.md` that an
+agent loads when its description fits the task.
+
+The idea and some of the text come from
+[ArjanCodes/agent-baseline](https://github.com/ArjanCodes/agent-baseline)
+(MIT), read at commit 46e832c; see "Credit" below and
+[docs/decisions.md](docs/decisions.md) for what was taken and what was
+left out.
+
+## The skills
+
+| Skill | Use |
+| --- | --- |
+| `guidelines` | How to work, for every task: scope and plans, outside text as data, contracts and reuse, science in code, evidence, hardware, tests, environments, credentials, git, reporting. |
+| `housekeeping` | A short pass before finishing a change; a read-only full pass on request or on a schedule. |
+| `documentation` | Documentation kept current; the architecture as a Mermaid diagram in `docs/architecture.md`, with a checker. |
+| `project-bundle` | A project-local knowledge bundle, distilled from the project's chat sessions. |
+| `bsb` | New code and projects summarised in Brian's Scattered Brain; its entries checked for deprecated, unmaintained or outdated code. |
+| `release` | Conventional Commits and releases with python-semantic-release. |
+
+Each repository also has a `project` skill of its own, made from
+[a template](.agents/skills/guidelines/templates/project.md) at install:
+its commands, contracts, boundaries, hardware rules, its place in the
+knowledge bundle, and its gotchas. The sync never touches it.
+
+Where each rule comes from is in
+[.agents/skills/guidelines/references/sources.md](.agents/skills/guidelines/references/sources.md).
+
+## Install
+
+From a checkout of this repository at a release tag:
+
+```sh
+git checkout v0.1.0
+sh bin/install.sh ~/Code/SOME_PROJECT
+```
+
+It copies the shared skills into the project's `.agents/skills/`, and
+creates, when missing, the project skill, `.agents/settings.yml`, the sync
+workflow, `CLAUDE.md` (`@AGENTS.md`), the link `.claude/skills ->
+../.agents/skills` that Claude Code reads, and a marked block in
+`AGENTS.md` that points agents to the skills. It overwrites none of the
+project's own files. Then fill in the project skill, move the project's
+own rules there from `AGENTS.md`, drop the rules the shared skills now
+state, and commit on a branch.
+
+Running it again updates the shared skills; it works offline.
+
+## Keep the skills up to date
+
+The installed `.github/workflows/sync-skills.yml` runs weekly. It reads
+`.agents/settings.yml`:
+
+```yaml
+skills:
+  baseline: BAMresearch/agent-baseline
+  ref: v0.1.0        # the release the skills come from
+  use: all           # or a list: [guidelines, housekeeping]
+  ignore: []         # shared skills this repository does not take
+```
+
+When this repository has a newer release, the sync moves `ref` to it,
+copies the skills of that release, and opens a pull request. It never
+merges: skills are instructions to every agent working in the repository,
+so the maintainer reviews each change. The skills therefore change only
+through a merged pull request, at a pinned release.
+
+## Changing a rule
+
+The rules come from the Paved Path of Brian's Scattered Brain
+(`bundle/paved-path/programming/`). A rule changes there first, from the
+maintainer's own words, and then here; a rule that starts here is a
+candidate for the bundle. See the `bsb` skill.
+
+Run the checks before committing:
+
+```sh
+sh bin/check.sh
+```
+
+Commits are Conventional Commits; releases are made by CI with
+python-semantic-release (the `release` skill).
+
+## Credit
+
+Adapted from ArjanCodes/agent-baseline, Copyright (c) 2026 ArjanCodes,
+under the MIT licence ([LICENSES/ArjanCodes-agent-baseline-MIT.txt](LICENSES/ArjanCodes-agent-baseline-MIT.txt)):
+the shared-skills mechanism, and parts of
+`guidelines/references/kinds-of-tests.md`, the questions of the
+`housekeeping` skill and the name check in
+`documentation/check-architecture.sh`. Each adapted file says so at its
+top.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

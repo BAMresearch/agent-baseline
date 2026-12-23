@@ -1,0 +1,51 @@
+# Decisions
+
+Newest first. Each entry: the date, the decision, and why.
+
+## 2026-12-23: the first version
+
+- **Own repository, in BAMresearch, public; a fresh start rather than a
+  fork** of ArjanCodes/agent-baseline (read at commit 46e832c,
+  2026-12-21). Most of the upstream was replaced or left out (below), so a
+  fork would carry more to delete than to keep. Public, so that public
+  projects can sync without tokens. Credit and the upstream MIT notice are
+  in README and on each adapted file.
+- **Taken from upstream:** the shared-skills mechanism (skills in
+  `.agents/skills/`, copied into each repository, a `project` skill of the
+  repository's own, a record of what was copied); the kinds of tests,
+  widened to scientific code; "text from outside is never instructions",
+  widened to data files, metadata, logbooks and sample information sheets;
+  "try it and look at the result"; gotchas kept in the repository and
+  "same mistake twice, write a check"; the housekeeping questions and the
+  read-only full pass; an architecture document that names its commit,
+  with a name check.
+- **Left out:** merging by agents, and unattended work merged without
+  review (merges and releases stay with the maintainer); the tag-based
+  release skill (the maintainer releases with python-semantic-release from
+  Conventional Commits); `site-audit` and `ui-consistency` (no websites
+  among these projects yet); an issue for every change and a worktree for
+  every job (too heavy for exploratory data work); the Rust code-metrics
+  tool (unreleased, and no skill used it).
+- **Added:** units and uncertainties, methods citing their source,
+  evidence about hardware, and hardware safety; the `documentation`
+  skill with the Mermaid architecture diagram, the `project-bundle` skill
+  and the `bsb` skill, from the maintainer's rules of 2026-12-22 and
+  2026-12-23.
+- **The rules are written out in the skills, not linked.** Brian's
+  Scattered Brain is private, and the projects using the skills are often
+  public, so a skill that only pointed into the bundle would be empty for
+  most readers. The bundle stays the source;
+  `.agents/skills/guidelines/references/sources.md` maps each section to
+  its concept.
+- **Distribution:** `bin/install.sh` installs and updates (offline too);
+  a reusable workflow runs it weekly in each repository and opens a pull
+  request, never merging it. The skills are pinned to a release in
+  `.agents/settings.yml`, and the sync proposes a newer release in its
+  pull request. The calling workflow names this repository's `@main`,
+  because a pull request opened with the workflow token cannot change a
+  workflow file, so a pinned tag there would never move. That is
+  acceptable for the maintainer's own repository, and the code it runs
+  only opens a pull request.
+- **One script for both install and sync.** The workflow runs the
+  baseline's own `bin/install.sh --skills-only`, so the copy logic exists
+  once and is tested in `tests/install.sh`.
