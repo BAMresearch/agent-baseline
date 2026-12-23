@@ -1,6 +1,6 @@
 # Architecture
 
-Describes commit 7b25928 (2026-12-23).
+Describes commit de10eef (2026-12-23).
 
 The shared skills live in this repository and are copied into each
 project repository, at a pinned release, by one script: run by hand for
