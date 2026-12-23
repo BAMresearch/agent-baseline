@@ -97,7 +97,8 @@ for skill in $wanted; do
   rm -rf "${target:?}/.agents/skills/$skill"
   cp -R "$src/$skill" "$target/.agents/skills/$skill"
 done
-printf '%s %s %s\n%s\n' "BAMresearch/agent-baseline" "$sha" "$ref" "$(echo $wanted)" >"$record"
+wanted=${wanted# }
+printf '%s %s %s\n%s\n' "BAMresearch/agent-baseline" "$sha" "$ref" "$wanted" >"$record"
 echo "shared skills from $ref:$wanted"
 
 [ "$skills_only" = no ] || exit 0

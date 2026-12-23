@@ -1,0 +1,3 @@
+# SC2016: the scripts write literal backticks (Markdown) inside single quotes.
+# SC2013: the loops over grep output split on words on purpose (names, paths).
+disable=SC2016,SC2013

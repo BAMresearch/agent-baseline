@@ -3,7 +3,8 @@
 # - every skill has a SKILL.md whose name matches its folder and whose
 #   description is present and at most 1024 characters (Agent Skills);
 # - every ".agents/skills/..." path the skills and README name exists here
-#   (paths in the repository's own `project` skill excepted);
+#   (paths in a repository's own `project` skill, and upstream paths
+#   followed by "at commit", excepted);
 # - every "the `NAME` skill" names a skill that exists (or `project`);
 # - the shell scripts parse (and pass shellcheck, when installed);
 # - the architecture document matches the repository;
@@ -28,8 +29,9 @@ for dir in .agents/skills/*/; do
 done
 
 docs=$(git ls-files '.agents/skills' 'README.md' 'AGENTS.md' 'docs' | grep -E '\.(md|sh|yml)$')
+# (A path followed by "at commit" names a file in ArjanCodes/agent-baseline.)
 # shellcheck disable=SC2086
-for path in $(grep -ohE '\.agents/skills/[A-Za-z0-9_./-]*[A-Za-z0-9_]' $docs | sort -u); do
+for path in $(grep -ohE '\.agents/skills/[A-Za-z0-9_./-]*[A-Za-z0-9_]( at commit)?' $docs | grep -v ' at commit$' | sort -u); do
   case $path in
   .agents/skills/project/* | .agents/skills/.baseline) continue ;;
   esac
@@ -46,6 +48,9 @@ done
 if command -v shellcheck >/dev/null 2>&1; then
   # shellcheck disable=SC2046
   shellcheck -s sh $(git ls-files '*.sh') || status=1
+elif command -v uvx >/dev/null 2>&1; then
+  # shellcheck disable=SC2046
+  uvx -q --from shellcheck-py shellcheck -s sh $(git ls-files '*.sh') || status=1
 else
   echo "no shellcheck: skipped"
 fi

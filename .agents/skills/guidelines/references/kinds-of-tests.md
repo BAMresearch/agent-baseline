@@ -1,6 +1,6 @@
 <!--
-Adapted from ArjanCodes/agent-baseline, .agents/skills/guidelines/references/kinds-of-tests.md
-at commit 46e832c (2026-12-21). Copyright (c) 2026 ArjanCodes, MIT licence:
+Adapted from ArjanCodes/agent-baseline,
+.agents/skills/guidelines/references/kinds-of-tests.md at commit 46e832c (2026-12-21). Copyright (c) 2026 ArjanCodes, MIT licence:
 LICENSES/ArjanCodes-agent-baseline-MIT.txt in the baseline repository.
 -->
 
