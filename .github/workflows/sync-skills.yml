@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -68,7 +68,7 @@ jobs:
           echo "baseline=$baseline" >>"$GITHUB_OUTPUT"
           echo "ref=$ref" >>"$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ${{ steps.source.outputs.baseline }}
           ref: ${{ steps.source.outputs.ref }}
@@ -93,7 +93,7 @@ jobs:
           mkdir -p .agents
           cp -R "$scratch/.agents/skills" .agents/skills
 
-      - uses: peter-evans/create-pull-request@v7
+      - uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ github.token }}
           add-paths: |
