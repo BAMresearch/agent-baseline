@@ -17,10 +17,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # the architecture check counts commits
-      - uses: astral-sh/setup-uv@v6  # PyYAML and shellcheck through uv
+      - uses: astral-sh/setup-uv@v10.4.2  # PyYAML and shellcheck through uv
       - run: sh bin/check.sh
 
   # Releases (the `release` skill), on main once the checks pass. A push
@@ -36,7 +36,7 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.sha }}  # a re-run tags the commit that set the version
@@ -89,11 +89,11 @@ jobs:
       pull-requests: write
       actions: write  # to start CI on the release branch
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: main
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - id: next
         run: |
           set -eu
@@ -109,7 +109,7 @@ jobs:
           echo "version=$NEXT" >> "$GITHUB_OUTPUT"
       - if: steps.next.outputs.version != ''
         id: pr
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: release/next
           delete-branch: true
