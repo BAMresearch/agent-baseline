@@ -8,8 +8,10 @@ description: "Keep Brian's Scattered Brain (BSB), the maintainer's knowledge bun
 BSB is the maintainer's knowledge bundle on X-ray scattering and the
 practice around it, in
 [BAMresearch/Brians-Scattered-Brain](https://github.com/BAMresearch/Brians-Scattered-Brain)
-(private for now; the maintainer's checkout is usually
-`~/Code/Brians-Scattered-Brain`). Its software and projects sections
+(public from January 2027; the maintainer's checkout is usually
+`~/Code/Brians-Scattered-Brain`). This skill is for the maintainer's own
+repositories; others using this baseline can leave it out
+(`skills.ignore` in `.agents/settings.yml`). Its software and projects sections
 describe the maintainer's code and projects, and its Paved Path records
 the practice these skills come from.
 

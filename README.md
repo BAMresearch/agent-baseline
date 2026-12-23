@@ -12,6 +12,10 @@ The skills are in the [Agent Skills](https://agentskills.io) format: a
 folder per skill under `.agents/skills/`, each with a `SKILL.md` that an
 agent loads when its description fits the task.
 
+The skills state their rules in full and work on their own, without the
+knowledge bundle; the `bsb` skill is for the maintainer's repositories and
+can be left out (`skills.ignore`).
+
 The idea and some of the text come from
 [ArjanCodes/agent-baseline](https://github.com/ArjanCodes/agent-baseline)
 (MIT), read at commit 46e832c; see "Credit" below and

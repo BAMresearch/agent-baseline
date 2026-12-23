@@ -9,7 +9,7 @@ pull request. Agents in the project read the copies.
 
 ```mermaid
 flowchart LR
-  bsb["Brian's Scattered Brain: Paved Path (private)"] -- "rules, in the maintainer's words" --> skills
+  bsb["Brian's Scattered Brain: Paved Path"] -- "rules, in the maintainer's words" --> skills
   subgraph baseline["agent-baseline"]
     skills["Shared skills"]
     templates["Templates"]

@@ -31,12 +31,12 @@ Newest first. Each entry: the date, the decision, and why.
   skill with the Mermaid architecture diagram, the `project-bundle` skill
   and the `bsb` skill, from the maintainer's rules of 2026-12-22 and
   2026-12-23.
-- **The rules are written out in the skills, not linked.** Brian's
-  Scattered Brain is private, and the projects using the skills are often
-  public, so a skill that only pointed into the bundle would be empty for
-  most readers. The bundle stays the source;
-  `.agents/skills/guidelines/references/sources.md` maps each section to
-  its concept.
+- **The rules are written out in the skills, and BSB is linked as their
+  source.** The baseline must work on its own: others may use it without
+  Brian's Scattered Brain. BSB becomes public in the first week of January
+  2027; `.agents/skills/guidelines/references/sources.md` links each
+  section to the concept it comes from. The `bsb` and `project-bundle`
+  skills can be left out by those who do not keep such a bundle.
 - **Distribution:** `bin/install.sh` installs and updates (offline too);
   a reusable workflow runs it weekly in each repository and opens a pull
   request, never merging it. The skills are pinned to a release in

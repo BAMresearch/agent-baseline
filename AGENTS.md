@@ -25,8 +25,10 @@ repository.
   rule once, plainly, in the skill where an agent will look for it. Name
   other skills as "the `NAME` skill" and files by their path from the
   repository root (`.agents/skills/...`); `bin/check.sh` checks both.
-- Skills cannot link into Brian's Scattered Brain for their content: it
-  is private, and the projects using the skills are often public.
+- Each skill states its rules in full, so that the baseline works without
+  Brian's Scattered Brain: others may use it on its own. Link the BSB
+  concept a rule comes from as its source (in `sources.md`), never as a
+  replacement for the rule.
 - No names of people other than the maintainer, no host names, and no
   details of unpublished work, in skills, templates or examples.
 - An adapted file from ArjanCodes/agent-baseline keeps the notice at its

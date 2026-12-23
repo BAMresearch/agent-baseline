@@ -31,7 +31,7 @@ done
 
 # The frontmatter must parse as YAML (needs PyYAML, or uv to fetch it).
 frontmatter="tests/frontmatter.py .agents/skills/*/SKILL.md .agents/skills/guidelines/templates/project.md"
-if python3 -c 'import yaml' 2>/dev/null; then
+if python3 -I -c 'import yaml' 2>/dev/null; then
   # shellcheck disable=SC2086
   python3 -I $frontmatter || status=1
 elif command -v uv >/dev/null 2>&1; then
