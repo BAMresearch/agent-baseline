@@ -1,0 +1,28 @@
+name: Upstream changes
+
+# Weekly: compares ArjanCodes/agent-baseline, which this baseline started
+# from, with the upstream commit last reviewed here (docs/upstream.md), and
+# keeps one issue open listing what is new (bin/upstream.sh). It reads
+# upstream and writes only that issue; taking anything over is a pull
+# request, reviewed like any other.
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: sh bin/upstream.sh --issue

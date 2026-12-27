@@ -9,7 +9,8 @@
 # - every "the `NAME` skill" names a skill that exists (or `project`);
 # - the shell scripts parse (and pass shellcheck, when installed);
 # - the architecture document matches the repository;
-# - the tests of the installer and the architecture check pass.
+# - the tests of the installer, the architecture check and the upstream
+#   check pass.
 set -u
 status=0
 fail() { echo "$*"; status=1; }
@@ -71,6 +72,7 @@ fi
 sh .agents/skills/documentation/check-architecture.sh || status=1
 sh tests/install.sh || status=1
 sh tests/architecture.sh || status=1
+sh tests/upstream.sh || status=1
 
 [ "$status" = 0 ] && echo "all checks passed"
 exit "$status"
