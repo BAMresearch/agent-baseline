@@ -5,24 +5,24 @@
 - Six shared skills: `guidelines`, `housekeeping`, `documentation`,
   `project-bundle`, `bsb`, `release`, with templates for a repository's
   own `project` skill, settings, sync workflow and project bundle.
+- Published as BAMresearch/agent-baseline; releases v0.1.0 and v0.2.0,
+  made by CI with python-semantic-release through a release pull request.
 - `bin/install.sh` installs and updates, tested by `tests/install.sh`.
+  event_timeline_tiled took the skills at v0.1.0 (its pull request #15).
 - `bin/check.sh` checks the skills, the scripts and the architecture
-  document.
+  document, and runs the tests.
 
 ## Not tried yet
 
-- The sync workflow and the release workflow have not run on GitHub: the
-  repository is not published yet.
-- No project has taken the skills yet.
+- The weekly upstream check (`.github/workflows/upstream.yml`) and
+  Dependabot have not run on GitHub yet.
+- The sync workflow has not yet proposed a newer release to a project.
 
 ## Next steps
 
-1. Review by a second model; publish as BAMresearch/agent-baseline; first
-   release.
-2. Pilot in one repository (event_timeline_tiled or ophyd-electrochemistry)
-   on a branch: install, fill in the project skill, slim its `AGENTS.md`.
-3. Then the other repositories: MoDaCor, keithley2460_ophyd,
-   electrochemistry_bluesky, and Brian's Scattered Brain itself.
-4. In Brian's Scattered Brain: the matching Paved Path changes, and a
-   tool for the pass over all software and project concepts (the `bsb`
-   skill, "Is the summary still true?").
+1. The other repositories: MoDaCor, keithley2460_ophyd,
+   electrochemistry_bluesky, ophyd-electrochemistry, and Brian's
+   Scattered Brain itself.
+2. Decide on the upstream proposals in `docs/upstream.md`: pinning the
+   sync workflow to a release's commit, and approving the sync's held
+   check runs.

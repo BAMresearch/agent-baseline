@@ -2,6 +2,23 @@
 
 Newest first. Each entry: the date, the decision, and why.
 
+## 2026-12-27: watch upstream; pin the actions
+
+- **Upstream is checked weekly**, by `.github/workflows/upstream.yml`
+  and `bin/upstream.sh`, against the commit last reviewed, named in
+  `docs/upstream.md`, which also records each review. The baseline was a
+  fresh start rather than a fork, so nothing else would show upstream's
+  improvements. The check writes one issue and nothing else: what is
+  taken comes as a pull request, reviewed like any other. Upstream text
+  goes into the issue inside a fence, as data.
+- **Every action is pinned to a commit**, with its version as a comment,
+  and Dependabot proposes new versions (taken from upstream 7c0fdb1). The
+  sync workflow runs in every project with write access, and a tag can
+  be moved while a commit cannot.
+- **Proposed, not decided:** pinning the sync workflow itself to a
+  release's commit in each project, moved by Dependabot (upstream
+  7c0fdb1). See `docs/upstream.md`.
+
 ## 2026-12-23: the first version
 
 - **Own repository, in BAMresearch, public; a fresh start rather than a

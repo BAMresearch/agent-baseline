@@ -20,7 +20,8 @@ The idea and some of the text come from
 [ArjanCodes/agent-baseline](https://github.com/ArjanCodes/agent-baseline)
 (MIT), read at commit 46e832c; see "Credit" below and
 [docs/decisions.md](docs/decisions.md) for what was taken and what was
-left out.
+left out. Upstream's later changes are checked weekly and reviewed in
+[docs/upstream.md](docs/upstream.md) (below, "Upstream changes").
 
 ## The skills
 
@@ -101,6 +102,21 @@ sh bin/check.sh
 
 Commits are Conventional Commits; releases are made by CI with
 python-semantic-release (the `release` skill).
+
+The workflows name every action by its commit, with its version as a
+comment; Dependabot proposes new versions as pull requests.
+
+## Upstream changes
+
+`.github/workflows/upstream.yml` runs `bin/upstream.sh` every Monday. It
+compares ArjanCodes/agent-baseline's `main` with the commit last reviewed,
+named in [docs/upstream.md](docs/upstream.md), and keeps one issue open
+that lists the new commits and the files they changed. Review them, take
+what fits in a pull request, and record the review in `docs/upstream.md`;
+the issue closes once that file names upstream's newest commit. Run it by
+hand with `sh bin/upstream.sh` (see `--help`). GitHub pauses scheduled
+workflows in a public repository after 60 days without activity: then
+start it again from the Actions tab.
 
 ## Credit
 
