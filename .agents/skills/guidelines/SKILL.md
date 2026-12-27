@@ -75,6 +75,13 @@ Where each rule comes from is listed in
   plain dataclasses. Mark as required only inputs without a usable
   default. Check every request against the configured limits before
   anything is armed or run.
+- **Command-line tools explain themselves.** Every Python tool with a
+  command-line interface gets a descriptive one, so that anyone can learn
+  to use it by asking it for `--help`: the help states the purpose of the
+  program, and its command-line options and inputs. Use a well-configured
+  `argparse` by default: a description of what the program is for, and
+  help text for every option and input. Use another common CLI package
+  only for a good reason.
 
 ## Science in code
 
