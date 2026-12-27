@@ -2,6 +2,25 @@
 
 Newest first. Each entry: the date, the decision, and why.
 
+## 2026-12-27: the maintainer's tag as a fallback
+
+- **CI still tags each release; when GitHub refuses the tag, the
+  maintainer pushes it** with `bin/tag-release.sh`, and the tag's push
+  makes CI create the GitHub release. GitHub refused the v0.3.0 tag from
+  the workflow token: "refusing to allow a GitHub App to create or update
+  workflow `.github/workflows/ci.yml` without `workflows` permission".
+  That token can never be given that permission. GitHub does not
+  document when it refuses; a user's report
+  (https://github.com/orgs/community/discussions/151442, not confirmed
+  by GitHub) says a tag is refused when its commit's workflow files
+  match the tip of no branch. That fits v0.3.0: its run was cancelled,
+  and by the re-run a later merge had changed `ci.yml` on `main`. Runs
+  on `main` are no longer cancelled, so CI tags the release merge while
+  it is normally still the tip. The maintainer chose this over always
+  tagging by hand, and over a stored token with the workflows permission
+  (a GitHub App or a personal access token), which needs a credential
+  set up and kept. v0.3.0 was tagged by hand.
+
 ## 2026-12-27: runs on main are not cancelled
 
 - **A push to `main` runs CI to the end.** CI cancelled a running

@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]  # when the maintainer pushes one: bin/tag-release.sh
   pull_request:
   workflow_dispatch:
 
@@ -29,8 +30,11 @@ jobs:
 
   # Releases (the `release` skill), on main once the checks pass. A push
   # that sets a new version in pyproject.toml (a merged release pull
-  # request) is tagged and gets a GitHub release. Any other push opens or
-  # updates the release pull request if there is anything to release.
+  # request) is tagged here and gets a GitHub release. Should GitHub refuse
+  # the tag, as it did v0.3.0's (docs/decisions.md), the maintainer pushes
+  # it with bin/tag-release.sh, and that push creates the GitHub release
+  # (github-release). Any other push opens or updates the release pull
+  # request, once the current version is tagged.
   tag:
     needs: [check]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -38,7 +42,8 @@ jobs:
     permissions:
       contents: write
     outputs:
-      tag: ${{ steps.tag.outputs.tag }}
+      tagged: ${{ steps.tag.outputs.tagged }}  # the version has its tag
+      new: ${{ steps.tag.outputs.new }}  # this run tagged it
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +52,7 @@ jobs:
       - id: tag
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -eu
           version() { python3 -c 'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["project"]["version"])'; }
@@ -54,39 +60,57 @@ jobs:
           PREVIOUS=$(git show HEAD^1:pyproject.toml | version)
           TAG="v$VERSION"
           if [ "$VERSION" = "0.0.0" ]; then
-            echo "Nothing to tag (0.0.0)."
+            echo "tagged=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Tag and GitHub release are handled separately, so a re-run
-          # finishes a release whose tag was pushed but whose GitHub
-          # release failed.
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              echo "Nothing to tag ($TAG is tagged and released)."
-              exit 0
-            fi
-            echo "$TAG is tagged but has no GitHub release; creating it."
-          elif [ "$PREVIOUS" = "$VERSION" ]; then
-            echo "::error::$TAG is not tagged, but this commit did not set it: re-run the release of the commit that did."
-            exit 1
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "$TAG" -m "$TAG"
-            git push origin "$TAG"
+            echo "tagged=true" >> "$GITHUB_OUTPUT"
+            # On the commit that set the version, finish a release whose
+            # tag was pushed but whose GitHub release is missing.
+            [ "$PREVIOUS" = "$VERSION" ] || sh bin/github-release.sh "$TAG"
+            exit 0
           fi
-          python3 - "$VERSION" > "$RUNNER_TEMP/notes.md" <<'PY'
-          import re, sys
-          text = open("CHANGELOG.md").read()
-          section = re.search(rf"^## v{re.escape(sys.argv[1])}\b.*?$(.*?)(?=^## v|\Z)", text, re.M | re.S)
-          print(section.group(1).strip() if section else "See CHANGELOG.md.")
-          PY
-          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [ "$PREVIOUS" = "$VERSION" ]; then
+            echo "::warning::$TAG is not tagged. Tag the commit that set it with sh bin/tag-release.sh; the release pull request waits until then."
+            echo "tagged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "$TAG"
+          if ! git push origin "$TAG"; then
+            echo "::error::GitHub refused the tag $TAG. Push it with sh bin/tag-release.sh; the tag's push creates the GitHub release."
+            exit 1
+          fi
+          echo "tagged=true" >> "$GITHUB_OUTPUT"
+          echo "new=true" >> "$GITHUB_OUTPUT"
+          sh bin/github-release.sh "$TAG"
 
+  # A tag pushed by the maintainer: its GitHub release. (A tag pushed with
+  # the workflow token starts no workflow; the tag job releases those.)
+  github-release:
+    needs: [check]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: sh bin/github-release.sh "$TAG"
+
+  # Opens or updates the release pull request once the current version is
+  # tagged: on main, and after the maintainer's tag, for what was merged
+  # meanwhile.
   release-pr:
-    needs: [tag]
-    if: needs.tag.outputs.tag == ''
+    needs: [tag, github-release]
+    if: ${{ !cancelled() && ((needs.tag.result == 'success' && needs.tag.outputs.tagged == 'true' && needs.tag.outputs.new != 'true') || needs.github-release.result == 'success') }}
     runs-on: ubuntu-latest
     # One at a time; it reads main, so a waiting run that a newer one
     # replaces loses nothing.
@@ -106,6 +130,13 @@ jobs:
       - id: next
         run: |
           set -eu
+          # main may have moved since the tag job looked: a release merged
+          # and not yet tagged would be prepared a second time.
+          VERSION=$(python3 -c 'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["project"]["version"])' < pyproject.toml)
+          if [ "$VERSION" != "0.0.0" ] && ! git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "v$VERSION on main is not tagged yet: nothing to do until it is."
+            exit 0
+          fi
           psr() { uvx --from python-semantic-release==10.7.0 semantic-release "$@"; }
           NEXT=$(psr --noop version --print)
           LAST=$(psr version --print-last-released 2>/dev/null || true)
@@ -127,14 +158,16 @@ jobs:
           body: |
             Prepared by python-semantic-release: the version in
             pyproject.toml and CHANGELOG.md. Edit the changelog on this
-            branch if needed. Merging tags v${{ steps.next.outputs.version }}
-            and creates the GitHub release; the repositories that take
-            these skills then get a sync pull request for it.
+            branch if needed, after the last other pull request for this
+            release is merged: each merge rewrites this branch.
 
-            Checks run from a CI run this workflow starts on the release
-            branch (checks of a pull request opened with the workflow token
-            do not start by themselves). If they are missing, run CI on
-            release/next from the Actions tab.
+            To release: approve this pull request's waiting CI run
+            ("Approve workflows to run"; a run started by hand does not
+            count as its required check), and merge. CI then tags the
+            merge and creates the GitHub release; should GitHub refuse
+            the tag, run `sh bin/tag-release.sh` on a full checkout, and
+            pushing the tag creates the release. The repositories that
+            take these skills then get a sync pull request for it.
       - if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
         env:
           GH_TOKEN: ${{ github.token }}

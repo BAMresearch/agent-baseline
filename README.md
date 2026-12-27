@@ -100,8 +100,17 @@ Run the checks before committing:
 sh bin/check.sh
 ```
 
-Commits are Conventional Commits; releases are made by CI with
-python-semantic-release (the `release` skill).
+Commits are Conventional Commits; CI prepares each release with
+python-semantic-release as a release pull request (the `release` skill).
+Merging it makes CI tag the merge and create the GitHub release. Should
+GitHub refuse CI's tag (the run then fails and says so), tag it from a
+full clone:
+
+```sh
+sh bin/tag-release.sh        # --dry-run to see what it would tag
+```
+
+and CI creates the GitHub release from the tag.
 
 The workflows name every action by its commit, with its version as a
 comment; Dependabot proposes new versions as pull requests.

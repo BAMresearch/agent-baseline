@@ -73,6 +73,8 @@ sh .agents/skills/documentation/check-architecture.sh || status=1
 sh tests/install.sh || status=1
 sh tests/architecture.sh || status=1
 sh tests/upstream.sh || status=1
+sh tests/tag-release.sh || status=1
+sh tests/github-release.sh || status=1
 
 [ "$status" = 0 ] && echo "all checks passed"
 exit "$status"
