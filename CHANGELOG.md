@@ -2,6 +2,30 @@
 
 <!-- version list -->
 
+## v0.3.1 (2026-12-27)
+
+### Bug Fixes
+
+- **guidelines**: The CLI rule covers our scripts, also those without options
+  ([`afd255e`](https://github.com/BAMresearch/agent-baseline/commit/afd255ef81c491899c2c0f2c9baec4077ef91238))
+
+- **release**: Say what to do when GitHub refuses CI's release tag
+  ([`d3fceeb`](https://github.com/BAMresearch/agent-baseline/commit/d3fceebf8e74c56728c01a18d16a44e35648e437))
+
+### Continuous Integration
+
+- Runs on main are not cancelled by a newer push
+  ([`8048e74`](https://github.com/BAMresearch/agent-baseline/commit/8048e749fb193a1d56e109734f3d642607e00c87))
+
+- Tag releases from CI, with the maintainer's tag as a fallback
+  ([`d1cfa25`](https://github.com/BAMresearch/agent-baseline/commit/d1cfa25c8878c593ece7505366a3641bbbbd12be))
+
+### Testing
+
+- The frontmatter check explains itself through --help
+  ([`a9f9fb4`](https://github.com/BAMresearch/agent-baseline/commit/a9f9fb4785669aadc1dfa93b4ca344ac01a3658c))
+
+
 ## v0.3.0 (2026-12-27)
 
 ### Bug Fixes
