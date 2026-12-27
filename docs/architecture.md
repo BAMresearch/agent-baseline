@@ -1,6 +1,6 @@
 # Architecture
 
-Describes commit 30ddbe3 (2026-12-27).
+Describes commit 15615cc (2026-12-27).
 
 The shared skills live in this repository and are copied into each
 project repository, at a pinned release, by one script: run by hand for
@@ -49,8 +49,12 @@ flowchart LR
   release to the newest one, runs the installer with `--skills-only`, and
   opens a pull request; it never merges.
 - **CI and releases** (`.github/workflows/ci.yml`): runs `bin/check.sh`;
-  on `main`, python-semantic-release prepares a release pull request,
-  and merging it tags the release.
+  on `main`, python-semantic-release prepares a release pull request;
+  merging it tags the merge and creates the GitHub release
+  (`bin/github-release.sh`). Should GitHub refuse the tag, the
+  maintainer pushes it with `bin/tag-release.sh`, and the tag's push
+  creates the release. Tested by `tests/github-release.sh` and
+  `tests/tag-release.sh`.
 - **Upstream check** (`.github/workflows/upstream.yml`, `bin/upstream.sh`):
   weekly, compares ArjanCodes/agent-baseline with the commit last
   reviewed (`docs/upstream.md`) and keeps one issue open listing what is
