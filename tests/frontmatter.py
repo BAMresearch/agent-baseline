@@ -5,6 +5,7 @@ Exits 1 and names each file whose frontmatter does not parse, or lacks a
 string `name` or `description`.
 """
 
+import argparse
 import sys
 
 import yaml
@@ -33,4 +34,6 @@ def main(paths: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("files", nargs="+", help="Markdown files with YAML frontmatter, such as the skills' SKILL.md")
+    sys.exit(main(parser.parse_args().files))
