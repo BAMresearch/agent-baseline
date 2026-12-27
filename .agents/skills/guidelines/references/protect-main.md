@@ -11,13 +11,16 @@ default branch and:
 - blocks deleting it and force-pushing to it;
 - requires a pull request, with 0 approvals: a maintainer working alone
   cannot approve their own pull request, so more would lock them out;
-- requires the CI check named `check` to pass;
+- requires the CI check named `check`, reported by GitHub Actions
+  (`"integration_id": 15368`), to pass;
 - lets nobody bypass it.
 
 ## With gh
 
 Put the name of the repository's own CI job in `"context"` first (as
-`gh pr checks` shows it), then:
+`gh pr checks` shows it). If the check comes from another CI service
+than GitHub Actions, change `"integration_id"` to that app's, or remove
+it to accept the check from any source. Then:
 
 ```sh
 gh api -X POST repos/OWNER/REPO/rulesets \
@@ -40,8 +43,11 @@ Settings, Rules, Rulesets, New ruleset, New branch ruleset:
 
 - A direct `git push` to `main` is refused; a pull request whose checks
   pass can be merged.
-- A pull request opened with the workflow token (a release pull request,
-  the skills sync) does not start its checks by itself. Start CI on its
-  branch from the Actions tab, or approve the held run on the pull
-  request, before it can merge.
+- Only a check from a run started by an event such as `pull_request` or
+  `push` counts for the ruleset; a run started by hand
+  (`workflow_dispatch`) does not, even when it passes on the same
+  commit. A pull request opened with the workflow token (a release pull
+  request, the skills sync) gets its `pull_request` run held until
+  someone approves it: approve it on the pull request ("Approve and
+  run"), and the pull request can merge once it passes.
 - Workflows that push tags or other branches are not affected.

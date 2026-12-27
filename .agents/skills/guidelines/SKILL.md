@@ -157,9 +157,9 @@ Where each rule comes from is listed in
   above all in a repository with releases or users: people depend on
   `main`, and this keeps it from breaking. The exceptions are a
   repository still in draft, scratch and analysis repositories, project
-  bundles and knowledge bundles. A ruleset on GitHub enforces it; the
-  maintainer sets it up, as
-  `.agents/skills/guidelines/references/protect-main.md` says.
+  bundles and knowledge bundles. In the maintainer's repositories a
+  GitHub ruleset enforces it, which the maintainer sets up
+  (`.agents/skills/guidelines/references/protect-main.md`).
 
 ## Keep what you learn
 
