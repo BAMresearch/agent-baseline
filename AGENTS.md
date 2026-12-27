@@ -42,6 +42,9 @@ repository.
   the skill checks, `sh -n` and shellcheck (when installed) on the
   scripts, the architecture check, and `tests/install.sh`.
 - A change to `bin/install.sh` gets a case in `tests/install.sh`.
+- Every action a workflow uses is pinned to a commit, with its version as
+  a comment (`uses: owner/action@<commit> # vX.Y.Z`). Dependabot
+  (`.github/dependabot.yml`) proposes new versions as pull requests.
 
 ## Git
 

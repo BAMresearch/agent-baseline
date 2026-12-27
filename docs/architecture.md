@@ -1,6 +1,6 @@
 # Architecture
 
-Describes commit de10eef (2026-12-23).
+Describes commit 30ddbe3 (2026-12-27).
 
 The shared skills live in this repository and are copied into each
 project repository, at a pinned release, by one script: run by hand for
@@ -19,6 +19,8 @@ flowchart LR
   skills --> install
   templates --> install
   ci -- "release tag" --> sync
+  upstream["ArjanCodes/agent-baseline"] -. "weekly: new commits, as an issue" .-> watch["Upstream check"]
+  watch -. "reviewed; adopted by pull request" .-> skills
   install -- "first install, by hand" --> project
   sync["Sync workflow"] -- "runs the installer; pull request" --> project
   subgraph project["A project repository"]
@@ -49,10 +51,16 @@ flowchart LR
 - **CI and releases** (`.github/workflows/ci.yml`): runs `bin/check.sh`;
   on `main`, python-semantic-release prepares a release pull request,
   and merging it tags the release.
+- **Upstream check** (`.github/workflows/upstream.yml`, `bin/upstream.sh`):
+  weekly, compares ArjanCodes/agent-baseline with the commit last
+  reviewed (`docs/upstream.md`) and keeps one issue open listing what is
+  new. It writes only that issue. Tested by `tests/upstream.sh`.
+- **Action updates** (`.github/dependabot.yml`): the workflows pin each
+  action to a commit; Dependabot proposes new versions as pull requests.
 - **Checks** (`bin/check.sh`): the skills' frontmatter, the paths and
   skill names the skills mention, the shell scripts, this document
   (`.agents/skills/documentation/check-architecture.sh`), and the
-  installer's tests.
+  tests of the installer, the architecture check and the upstream check.
 
 ## Boundaries
 
@@ -61,5 +69,7 @@ flowchart LR
   the sync never change them.
 - The rules come from Brian's Scattered Brain; this repository does not
   invent them (`AGENTS.md`).
+- Upstream changes come in only through a reviewed pull request; the
+  upstream check never changes the skills.
 - Changes to Brian's Scattered Brain are only proposed from here, and made
   in that repository after the maintainer agrees (the `bsb` skill).
