@@ -2,6 +2,19 @@
 
 Newest first. Each entry: the date, the decision, and why.
 
+## 2026-12-27: runs on main are not cancelled
+
+- **A push to `main` runs CI to the end.** CI cancelled a running
+  workflow when a newer push to the same branch came in. Merging two
+  pull requests just after the v0.3.0 release pull request cancelled the
+  release commit's run before its tag job, so v0.3.0 was neither tagged
+  nor released, and the tag job on the next commit stopped with its
+  "re-run the release of the commit that did" error. Runs on `main` now
+  each have their own concurrency group; pull requests and other
+  branches still cancel their older runs. The `release-pr` job runs one
+  at a time, and it reads `main`, so a waiting run that a newer one
+  replaces loses nothing.
+
 ## 2026-12-27: watch upstream; pin the actions
 
 - **Upstream is checked weekly**, by `.github/workflows/upstream.yml`
