@@ -86,6 +86,7 @@ check "  names them" grep -q 'aaaaaaa 2026-12-23 Fix a thing' "$work/out"
 check "  compares the reviewed commit with one fixed commit" logged "compare/$sha...$head"
 check "  links that fixed comparison" grep -q "compare/$sha...$head" "$work/out"
 check "  touches no issue without --issue" not_logged '^issue'
+check "  gives the commands for all changes in a clone" grep -q "git diff --stat $sha $head" "$work/out"
 
 reset; compare ahead 2 0
 check "opens an issue when there is none" run --issue
@@ -93,7 +94,7 @@ check "  with the label" logged '^issue create --title Upstream changes in Arjan
 check "  makes sure the label exists" logged '^label create upstream'
 check "  marks the issue as its own" grep -qxF "$marker" "$STUB/body"
 check "  upstream text stays inside the fence" sh -c "awk '/^~~~text/ { f = 1; next } /^~~~/ { f = 0 } /@someone|dir\\/f0/ && !f { bad = 1 } END { exit bad }' '$STUB/body'"
-check "  a fence in a message cannot close it" sh -c "grep -q 'Hi @someone ~ ~ ~' '$STUB/body' && [ \$(grep -c '^~~~' '$STUB/body') = 4 ]"
+check "  a fence in a message cannot close it" sh -c "grep -q 'Hi @someone ~ ~ ~' '$STUB/body' && [ \$(grep -c '^~~~' '$STUB/body') = 6 ]"
 check "  a file name with a line break stays on one line" grep -q 'modified +3 -1 dir/f0 x.md' "$STUB/body"
 
 reset; compare ahead 2 0; issues 9
