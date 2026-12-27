@@ -153,6 +153,13 @@ Where each rule comes from is listed in
 - Push only to branches other than `main`, unless the `project` skill
   allows more. Merges and releases are the maintainer's; an agent does one
   only on a specific request, which covers that one merge or release.
+- **`main` changes only through pull requests with passing checks**,
+  above all in a repository with releases or users: people depend on
+  `main`, and this keeps it from breaking. The exceptions are a
+  repository still in draft, scratch and analysis repositories, project
+  bundles and knowledge bundles. A ruleset on GitHub enforces it; the
+  maintainer sets it up, as
+  `.agents/skills/guidelines/references/protect-main.md` says.
 
 ## Keep what you learn
 
