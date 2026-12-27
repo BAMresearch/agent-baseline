@@ -9,9 +9,12 @@ on:
 permissions:
   contents: read
 
+# A push to main runs to the end: its tag job may release that commit,
+# and a cancelled run leaves the release undone (v0.3.0 was). Pull
+# requests and other branches cancel their older runs.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
@@ -85,6 +88,11 @@ jobs:
     needs: [tag]
     if: needs.tag.outputs.tag == ''
     runs-on: ubuntu-latest
+    # One at a time; it reads main, so a waiting run that a newer one
+    # replaces loses nothing.
+    concurrency:
+      group: release-pr
+      cancel-in-progress: false
     permissions:
       contents: write
       pull-requests: write
