@@ -40,3 +40,14 @@ severe first, and say for each whether it is a defect, a risk or a nit.
    code and with each other? Does the Mermaid diagram parse?
 7. Do the tests actually catch a broken script (would they fail if, say,
    the fence were removed or the close branch never ran)?
+
+## Round 2 (commit 6c667e7)
+
+The findings of round 1 are applied in 6c667e7. Check that each is fixed
+and that the fixes added no new problem: the fixed comparison
+(`commits/<branch>` then `compare/<reviewed>...<sha>`), checked gh calls
+and the lookup in the main shell, label plus marker, closing copies,
+`behind` as an error, the 300-file note, the concurrency group, stdin of
+`gh issue close` inside the read loop, and the corrected
+`docs/upstream.md`. Run `sh tests/upstream.sh < /dev/null` if you can.
+Report only what is still wrong or new.
