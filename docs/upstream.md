@@ -32,10 +32,17 @@ the maintainer, and what was left out, with the reason.
   change of the pin or the settings instead of weekly. It changes what
   every project's calling workflow must say, so it is a release of its
   own.
-- **Proposed, waiting for the maintainer:** the sync approves the held
-  check runs of the pull request it opens (`actions: write`), so that
-  required checks can pass without a hand-started run (upstream
-  7c0fdb1). Matters once projects require checks before merging.
+- **Proposed, waiting for the maintainer:** split the sync workflow so
+  that the only baseline code it runs (here: the release's installer)
+  runs in a job that can only read, and the job holding the write token
+  runs no baseline code; both jobs use the source commit resolved once
+  (upstream 7c0fdb1). Here the installer already runs on a scratch copy
+  without credentials, but in the same job as the token.
+- **Noticed, older than this interval:** upstream's sync approves the
+  held check runs of the pull request it opens (`actions: write`), so
+  that required checks can pass without a hand-started run. It was there
+  at 46e832c already. Worth taking once projects require checks before
+  merging.
 - **Left out:** `merge.sh` refusing to merge when a check was cancelled
   (d97cfa1): agents do not merge here. The tag-triggered `release.yml`
   (7c0fdb1): releases here come from python-semantic-release in `ci.yml`.

@@ -16,8 +16,9 @@ Newest first. Each entry: the date, the decision, and why.
   sync workflow runs in every project with write access, and a tag can
   be moved while a commit cannot.
 - **Proposed, not decided:** pinning the sync workflow itself to a
-  release's commit in each project, moved by Dependabot (upstream
-  7c0fdb1). See `docs/upstream.md`.
+  release's commit in each project, moved by Dependabot, and running the
+  baseline's code in a job without the write token (upstream 7c0fdb1).
+  See `docs/upstream.md`.
 
 ## 2026-12-23: the first version
 
