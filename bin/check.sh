@@ -7,6 +7,8 @@
 #   (paths in a repository's own `project` skill, and upstream paths
 #   followed by "at commit", excepted);
 # - every "the `NAME` skill" names a skill that exists (or `project`);
+# - no line in the skills ends in blanks: a repository's whitespace hook
+#   would rewrite the installed copies, and the next sync would undo it;
 # - the shell scripts parse (and pass shellcheck, when installed);
 # - the architecture document matches the repository;
 # - the tests of the installer, the architecture check and the upstream
@@ -55,6 +57,11 @@ done
 for name in $(grep -ohE 'the `[a-z0-9-]+` skill' $docs | sed -E 's/the `([a-z0-9-]+)` skill/\1/' | sort -u); do
   case " $skills project " in *" $name "*) ;; *) fail "unknown skill: $name" ;; esac
 done
+
+# shellcheck disable=SC2046
+blanks=$(grep -nE '[[:blank:]]+$' $(git ls-files '.agents/skills') /dev/null)
+[ -z "$blanks" ] || fail "lines ending in blanks (a whitespace hook would rewrite them):
+$blanks"
 
 for script in $(git ls-files '*.sh'); do
   sh -n "$script" || fail "$script does not parse"
