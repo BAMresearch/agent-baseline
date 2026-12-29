@@ -5,16 +5,16 @@ lines. History goes in the changelog and the git log.
 
 ## Works
 
-- 
+- (what works now)
 
 ## Broken or incomplete
 
-- 
+- (what is broken, missing or unfinished)
 
 ## Next steps
 
-1. 
+1. (the next step)
 
 ## Open questions
 
-- 
+- (a question that is still open, and who decides it)

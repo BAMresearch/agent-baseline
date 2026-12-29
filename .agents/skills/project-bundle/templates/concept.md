@@ -24,11 +24,11 @@ What depends on it.
 
 ## Details
 
-- 
+- (a detail, with its source)
 
 ## Pitfalls
 
-- 
+- (what goes wrong, and what to do instead)
 
 ## Related
 
