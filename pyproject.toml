@@ -3,7 +3,7 @@
 # skill, .github/workflows/ci.yml).
 [project]
 name = "agent-baseline"
-version = "0.3.1"
+version = "0.3.2"
 description = "Shared agent skills for the maintainer's programming and data-investigation projects."
 license = "MIT"
 
