@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.3.2 (2026-12-29)
+
+### Bug Fixes
+
+- No trailing blanks in the templates; bin/check.sh refuses them
+  ([`4c7648f`](https://github.com/BAMresearch/agent-baseline/commit/4c7648f4e7552ca709f4cf2dc0194ea7edfd27ac))
+
+
 ## v0.3.1 (2026-12-27)
 
 ### Bug Fixes
